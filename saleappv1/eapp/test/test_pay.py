@@ -15,12 +15,13 @@ def test_pay_success(test_client, mocker):
             }
         }
 
-    mocker_receipt = mocker.patch('eapp.dao.add_receipt',)
+    mocker_receipt = mocker.patch('eapp.dao.add_receipt',side_effect = Exception("DB Error"))
 
     res = test_client.post('/api/pay')
 
     data = res.get_json()
     assert data['status'] == 200
+    assert data['err_msg'] == 'DB Error'
 
     with test_client.session_transaction() as sess:
         assert 'cart' not in sess
